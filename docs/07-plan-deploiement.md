@@ -4,7 +4,7 @@
 > les données sont sauvegardées et le serveur est supervisé (disponibilité, ressources, journaux, cache).
 > Hébergement retenu : **un PC Windows, sans Docker, avec Nginx en proxy inverse**, joignable de deux façons :
 > - sur le réseau local : `https://192.168.1.52` ou `https://oliveconnect.local` ;
-> - depuis n'importe quel autre PC ou téléphone, même hors du réseau : **`https://<domaine>.ngrok-free.app`** (tunnel ngrok,
+> - depuis n'importe quel autre PC ou téléphone, même hors du réseau : **`https://<domaine>.ngrok-free.dev`** (tunnel ngrok,
 >   « déploiement en ligne » facultatif des exigences).
 
 Ce plan suit trois documents :
@@ -52,7 +52,7 @@ produit une **preuve** (capture ou sortie de commande) rangée dans `docs/preuve
 | 4 | HTTPS sur le réseau local | `https://192.168.1.52`, redirection 80 → 443, GPS du téléphone fonctionnel | 1 h |
 | 5 | **Sécurité du serveur web** (TP 6, partie 2) | 7 mesures configurées, justifiées et prouvées | 1 h 30 |
 | 6 | **Performance du serveur web** (TP 5 gzip, TP 6 partie 3) | 6 mesures configurées, mesurées et prouvées | 1 h 30 |
-| 7 | Ouvrir l'accès avec ngrok | `https://<domaine>.ngrok-free.app` depuis n'importe quel PC | 1 h |
+| 7 | Ouvrir l'accès avec ngrok | `https://<domaine>.ngrok-free.dev` depuis n'importe quel PC | 1 h |
 | 8 | Pare-feu | seuls les ports 80 et 443 ouverts | 20 min |
 | 9 | Sauvegardes | copie hors serveur, restauration testée | 1 h |
 | 10 | Journaux | rotation de l'API et de Nginx | 45 min |
@@ -96,7 +96,7 @@ Arborescence visée dans le dépôt (tout ce qui sert au déploiement, **sans au
 
 ```
 deploiement/
- ├─ README.md                     résumé, schéma, tableau des mesures + renvoi vers docs/08-deploiement.md
+ ├─ README.md                     résumé, schéma, tableau des mesures + renvoi vers docs/09-installation.md
  ├─ nginx/                        ★ configuration réelle du serveur web, lue par le correcteur sur GitHub
  │   ├─ nginx.conf                contextes global / events / http, zones, hôtes virtuels
  │   ├─ oliveconnect-commun.conf  emplacements communs (/, /api, /ws, cache, fichiers interdits), inclus par chaque site
@@ -233,7 +233,7 @@ Trois scripts, à lancer dans cet ordre ; les deux marqués 🔑 demandent **Pow
    | `SECRET_JETON` | 48 caractères aléatoires |
    | `ADMINISTRATEUR_EMAIL`, `ADMINISTRATEUR_TELEPHONE`, `ADMINISTRATEUR_MOT_DE_PASSE` | premier administrateur |
    | `PORT_API` / `ADRESSE_ECOUTE` | `8081` / `127.0.0.1` |
-   | `ORIGINES_AUTORISEES` | `https://192.168.1.52,https://oliveconnect.local,https://localhost,https://<domaine>.ngrok-free.app` |
+   | `ORIGINES_AUTORISEES` | `https://192.168.1.52,https://oliveconnect.local,https://localhost,https://<domaine>.ngrok-free.dev` |
    | `DOSSIER_IMPORTS`, `DOSSIER_PHOTOS`, `DOSSIER_SAUVEGARDES`, `DOSSIER_JOURNAUX` | dossiers de `C:\oliveconnect` |
    | `OUTIL_MONGODUMP` | chemin de `mongodump.exe` |
    | `ADRESSE_GRAFANA` | rempli à l'étape 12 |
@@ -560,7 +560,7 @@ sans rien installer, et le GPS fonctionne. C'est le « déploiement en ligne » 
    l'accès extérieur.
 
 **Contrôle** 📷 : depuis un PC connecté à **un autre réseau** (partage de connexion 4G d'un téléphone) :
-`https://<domaine>.ngrok-free.app` → connexion d'un agriculteur, envoi d'une photo de 5 Mo, notification reçue en
+`https://<domaine>.ngrok-free.dev` → connexion d'un agriculteur, envoi d'une photo de 5 Mo, notification reçue en
 direct (WebSocket), « Ma position » sur un téléphone en 4G ; `…/actuator/health` → `403`. Dans
 `C:\oliveconnect\logs\nginx\ngrok-access.log`, l'adresse affichée est celle du visiteur, pas `127.0.0.1`.
 
@@ -749,6 +749,19 @@ pourcentages.
 
 ## Étape 13 — Test de charge (k6)
 
+> **Réalisé le 2026-12-08** avec k6 2.4.0, **sur le serveur lui-même** (pas d'autre PC disponible). Pour que la
+> limitation de débit traite les 100 utilisateurs comme 100 personnes, ils passent par l'entrée du tunnel
+> (`127.0.0.1:8088`, en-tête `Host` du domaine ngrok) avec une adresse `X-Forwarded-For` différente chacun
+> (198.18.x.y, plage réservée aux essais) : `real_ip` l'applique, **sans** exemption `geo` ni modification de Nginx.
+> En même temps, 20 visiteurs chargent la page d'accueil en HTTPS. Comptes `essai.charge.NNN@essai-charge.invalid`
+> créés par [`preparer-comptes-charge.ps1`](../deploiement/scripts/preparer-comptes-charge.ps1) puis supprimés
+> (`-Supprimer`). Lancement : [`lancer-test-charge.ps1`](../deploiement/scripts/lancer-test-charge.ps1).
+>
+> **Résultat** ([`charge.txt`](preuves/charge.txt)) : 36 888 requêtes, **0 % d'erreur**, 95 % en **14 ms**, la plus
+> lente **2,8 s** (vérifications BCrypt simultanées à la connexion) ; tous les seuils respectés ; 0 refus 429, 0 erreur
+> 5xx côté Nginx ; processeur du serveur 36 % au plus, de l'API 18 %, mémoire Java 319 Mo. Les requêtes authentifiées
+> ne passent pas par le cache (BYPASS, voulu) : P1 ne joue que sur la carte publique.
+
 1. Script `deploiement/k6/test-charge.js` : montée à **100 utilisateurs simultanés** en 30 s, palier de 2 min ; chaque
    utilisateur se connecte (comptes de test), ouvre la carte publique, la carte de la collecte sur une zone, la liste
    des demandes et une recherche de comptes.
@@ -765,6 +778,14 @@ pourcentages.
 ---
 
 ## Étape 14 — Documentation, rapport et livrables
+
+> **Réalisé le 2026-12-08**, sauf la fusion dans la branche principale et le dépôt sur Classroom (à faire par
+> l'équipe) : [`deploiement/README.md`](../deploiement/README.md) (architecture, S1–S7 et P1–P6 avec liens vers les
+> lignes de configuration), [`09-installation.md`](09-installation.md) (le nom `08-deploiement.md` prévu ci-dessous est
+> devenu `09-installation.md`, `08` étant le guide de démonstration), schéma
+> [`diagrams/deploiement.png`](diagrams/deploiement.png), sections 10 (Déploiement, 10.1 à 10.11) et 11 (Supervision,
+> 11.3 à 11.7) du rapport Word réécrites avec les résultats réels, limite « HTTPS non configuré » retirée de 12.1.
+> Les emplacements des captures sont marqués « [Capture n — …] » dans le rapport.
 
 1. Compléter le dossier `deploiement/` (fichiers ci-dessus, sans secret) et `deploiement/README.md` : schéma
    d'architecture, tableau des mesures S1 à S7 et P1 à P6 avec un lien vers la ligne de configuration correspondante.
@@ -788,16 +809,19 @@ pourcentages.
    - retirer les points « reste à faire » réglés.
    Exporter en PDF et déposer sur Classroom.
 
-**Contrôle** : un camarade suit `docs/08-deploiement.md` sur un autre PC sans aide ; le lien GitHub du rapport ouvre
+**Contrôle** : un camarade suit `docs/09-installation.md` sur un autre PC sans aide ; le lien GitHub du rapport ouvre
 bien la configuration Nginx.
 
 ---
 
 ## Étape 15 — Répétition de la soutenance
 
+> **Partie automatique faite le 2026-12-08**, partie manuelle à faire par l'équipe : liste détaillée et résultats dans
+> [`10-repetition-soutenance.md`](10-repetition-soutenance.md).
+
 - [ ] Redémarrer le PC : MongoDB, API, Nginx, ngrok, windows_exporter, blackbox_exporter, Prometheus, Grafana repartent seuls.
 - [ ] Depuis un téléphone sur le Wi-Fi : connexion avec chaque profil, déclaration avec « Ma position », photo.
-- [ ] Depuis un PC sur un **autre réseau** : `https://<domaine>.ngrok-free.app`, connexion, notification en direct.
+- [ ] Depuis un PC sur un **autre réseau** : `https://<domaine>.ngrok-free.dev`, connexion, notification en direct.
 - [ ] Parcours complet : déclaration → validation → planification → départ → livraison → pesée → clôture.
 - [ ] Page Supervision : composants au vert, sauvegarde de la nuit présente, lien Grafana.
 - [ ] Démonstration des mesures en direct : `verifier-securite.ps1` (301, 429, 403, en-têtes) et

@@ -7,7 +7,7 @@
 
 | # | Sujet | Décision | Impact |
 |---|---|---|---|
-| 1 | HTTPS (le GPS du téléphone exige https) | **En attente** — à traiter au déploiement. Tendance : certificat auto-signé sur l'adresse IP | Nginx, déploiement |
+| 1 | HTTPS (le GPS du téléphone exige https) | **Tranchée au déploiement (08/12/2026)** : réseau local en HTTPS avec un certificat **mkcert** (racine installée sur le serveur et les téléphones de démonstration, oliveconnect.local + adresse IP) ; accès en ligne par **ngrok** (certificat public). TLS 1.2 / 1.3, HSTS, redirection HTTP → HTTPS (mesure S1). Voir `docs/07-plan-deploiement.md`, étapes 4 et 7 | Nginx, déploiement |
 | 2 | Enregistrer plusieurs documents « tout ou rien » | MongoDB en mode **replica set** (un seul nœud) + `@Transactional` | docker-compose, services |
 | 3 | Deux personnes modifient la même donnée | **Verrou optimiste** `@Version` sur DemandeRecolte, Tournee, Pressoir, Ressource → message « modifié par quelqu'un d'autre » (409) | Entités, tests |
 | 4 | Lien entre une personne et son périmètre | Responsable du pressoir **rattaché à un pressoir** (`pressoirId`) ; chef d'équipe n'agit que sur **ses** tournées, le jour prévu | Utilisateur, services, sécurité |
@@ -24,7 +24,7 @@
 | 15 | Photos des signalements | **Fichiers sur le serveur** (volume Docker), images seulement, 5 Mo max, réduites sur le téléphone, incluses dans les sauvegardes ; `client_max_body_size` Nginx | Alertes, déploiement |
 | 16 | Mode hors connexion | **En attente** | Frontend |
 | 17 | SMS | **Simulés** : un service d'envoi avec une version factice (journal + liste « messages envoyés » côté admin), remplaçable par un vrai fournisseur | Notifications |
-| 18 | Page de supervision | **Version simple** : état des services, liste des sauvegardes, dernières erreurs, utilisateurs récents + lien « Ouvrir Grafana » (onglet séparé, protégé). Bouton sauvegarde → signal au conteneur de sauvegarde | Admin, déploiement |
+| 18 | Page de supervision | **Version simple** : état des services, liste des sauvegardes, dernières erreurs, utilisateurs récents + lien « Ouvrir Grafana » (`ADRESSE_GRAFANA` = `http://127.0.0.1:3000/d/oliveconnect-serveur`, consultable sur le serveur seulement). Bouton « Sauvegarder maintenant » → `mongodump` lancé par l'API (pas de conteneur : déploiement sans Docker) | Admin, déploiement |
 | 19 | Version de Spring Boot | **Spring Boot 4.0** (4.0.10). Spring Initializr ne propose plus la version 3, et le pilote livré avec la 4 est compatible avec MongoDB 9 | Backend |
 | 20 | Calendrier des ressources | **Grille faite par nous** (ressources × jours) en Angular + Tailwind, sans bibliothèque payante | Frontend logistique |
 | 21 | Récolte urgente pour aujourd'hui | Demande **URGENTE : aujourd'hui ou plus tard** ; demande **PLANIFIEE : à partir de demain** | Validation, tests |
@@ -41,7 +41,7 @@
 | Base | MongoDB 9.0 installé en service Windows. Mode replica set (décision 2) activé plus tard, au moment de la planification des tournées |
 | Tests base de données | Base de test séparée sur le MongoDB local (à la place de Testcontainers, qui exige Docker) |
 | Serveur web | Nginx 1.30 déjà présent (`C:\nginx-1.30.6`), utilisé au déploiement |
-| Supervision | Prometheus / Grafana installés sans Docker au moment du déploiement (à confirmer à cette étape) |
+| Supervision | **Décidé au déploiement (08/12/2026)** : sans Docker, en services Windows — Prometheus 3.16 + windows_exporter (ressources) + blackbox_exporter (taux de disponibilité, à la place d'Uptime Kuma) + Grafana 13.4 (3 tableaux provisionnés depuis `deploiement/supervision/`) ; test de charge avec k6 |
 
 ## Rôles et relations entre profils (décidé le 25/11/2026)
 

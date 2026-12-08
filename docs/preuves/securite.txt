@@ -1,4 +1,4 @@
-# Preuves de sécurité du serveur web OliveConnect — 2026-12-08 20:21
+# Preuves de sécurité du serveur web OliveConnect — 2026-12-08 23:32
 # Serveur : oliveconnect.local / 192.168.1.52 — Nginx 1.30.8
 
 S1   http://oliveconnect.local/carte                            attendu : 301 vers https://            obtenu : 301 https://oliveconnect.local/carte  [OK]

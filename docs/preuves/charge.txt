@@ -1,0 +1,48 @@
+# Test de charge d'OliveConnect (k6) — 2026-12-08 23:20 à 23:22
+# 100 utilisateurs connectés simultanés (montée 30 s, palier 2m) + 20 visiteurs HTTPS, lancé sur le serveur lui-même
+
+  █ THRESHOLDS 
+    checks
+    ✓ 'rate>0.99' rate=100.00%
+    http_req_duration
+    ✓ 'p(95)<1000' p(95)=14.09ms
+    ✓ 'max<10000' max=2.8s
+      {scenario:navigateurs}
+      ✓ 'p(95)<1000' p(95)=19.76ms
+      {scenario:utilisateurs}
+      ✓ 'p(95)<1000' p(95)=13.16ms
+    http_req_failed
+    ✓ 'rate<0.01' rate=0.00%
+  █ TOTAL RESULTS 
+    checks_total.......: 36887   224.278263/s
+    checks_succeeded...: 100.00% 36887 out of 36887
+    checks_failed......: 0.00%   0 out of 36887
+    ✓ fichier statique : 200
+    ✓ connexion réussie
+    ✓ profil : 200
+    ✓ demandes : 200
+    ✓ varietes : 200
+    ✓ notifications : 200
+    ✓ carte publique : 200
+    HTTP
+    http_req_duration..............: avg=13.07ms min=0s      med=3.25ms p(90)=8.42ms  p(95)=14.09ms p(99)=139.99ms max=2.8s 
+      { expected_response:true }...: avg=13.07ms min=0s      med=3.25ms p(90)=8.42ms  p(95)=14.09ms p(99)=139.99ms max=2.8s 
+      { scenario:navigateurs }.....: avg=7.39ms  min=0s      med=6.32ms p(90)=13.09ms p(95)=19.76ms p(99)=57.76ms  max=310ms
+      { scenario:utilisateurs }....: avg=13.54ms min=755.2µs med=3.19ms p(90)=7.88ms  p(95)=13.16ms p(99)=155.92ms max=2.8s 
+    http_req_failed................: 0.00%  0 out of 36888
+    http_reqs......................: 36888  224.284344/s
+    iteration_duration.............: avg=2.24s   min=1.01s   med=2.17s  p(90)=3.01s   p(95)=3.92s   p(99)=4.81s    max=5.89s
+    iterations.....................: 7729   46.993431/s
+    vus............................: 1      min=1          max=120
+    vus_max........................: 120    min=120        max=120
+    NETWORK
+    data_received..................: 470 MB 2.9 MB/s
+    data_sent......................: 16 MB  95 kB/s
+
+## Côté Nginx pendant le test
+   réponses de l'API servies par le cache (HIT) : 4 ; allées jusqu'à l'API (MISS/EXPIRED) : 0 ; requêtes avec jeton, qui contournent le cache par conception (BYPASS) : 6800
+   refus par limitation de débit (429) : 0 ; erreurs serveur (5xx) : 0
+## Côté serveur (Prometheus)
+   processeur du serveur au plus 36 % ; processeur de l'API au plus 18 % ; mémoire Java (tas) au plus 319 Mo
+
+Résultat k6 : tous les seuils sont respectés

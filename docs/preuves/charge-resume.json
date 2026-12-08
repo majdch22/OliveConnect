@@ -1,0 +1,249 @@
+{
+    "root_group": {
+        "name": "",
+        "path": "",
+        "id": "d41d8cd98f00b204e9800998ecf8427e",
+        "groups": {
+            "page d'accueil (HTTPS)": {
+                "groups": {},
+                "checks": {
+                    "fichier statique : 200": {
+                        "id": "252828fe4674fea5bdb075a406792ce7",
+                        "passes": 2787,
+                        "fails": 0,
+                        "name": "fichier statique : 200",
+                        "path": "::page d'accueil (HTTPS)::fichier statique : 200"
+                    }
+                },
+                "name": "page d'accueil (HTTPS)",
+                "path": "::page d'accueil (HTTPS)",
+                "id": "dcbc10d61512e110f801ab48eb4b4184"
+            },
+            "connexion": {
+                "checks": {
+                    "connexion réussie": {
+                        "name": "connexion réussie",
+                        "path": "::connexion::connexion réussie",
+                        "id": "df0e907e21e00b2be289a18924e5a1b8",
+                        "passes": 100,
+                        "fails": 0
+                    }
+                },
+                "name": "connexion",
+                "path": "::connexion",
+                "id": "6af4ce5916423552ef8dc9d168ccbcde",
+                "groups": {}
+            },
+            "espace agriculteur": {
+                "name": "espace agriculteur",
+                "path": "::espace agriculteur",
+                "id": "6aff045223bf6345bb90d66ea2d5ff5b",
+                "groups": {},
+                "checks": {
+                    "profil : 200": {
+                        "fails": 0,
+                        "name": "profil : 200",
+                        "path": "::espace agriculteur::profil : 200",
+                        "id": "5f4e429de823a52e5e46c64a2ee1f459",
+                        "passes": 6800
+                    },
+                    "demandes : 200": {
+                        "name": "demandes : 200",
+                        "path": "::espace agriculteur::demandes : 200",
+                        "id": "986cabefd1612a0d21498430f6545a6b",
+                        "passes": 6800,
+                        "fails": 0
+                    },
+                    "varietes : 200": {
+                        "name": "varietes : 200",
+                        "path": "::espace agriculteur::varietes : 200",
+                        "id": "bb6fe86d294036ff0265cd95c389aaef",
+                        "passes": 6800,
+                        "fails": 0
+                    },
+                    "notifications : 200": {
+                        "name": "notifications : 200",
+                        "path": "::espace agriculteur::notifications : 200",
+                        "id": "c91b5458f2eeb385d86506fc6d5fabcc",
+                        "passes": 6800,
+                        "fails": 0
+                    },
+                    "carte publique : 200": {
+                        "id": "872f4d51c93866516aaf97606ea03ab3",
+                        "passes": 6800,
+                        "fails": 0,
+                        "name": "carte publique : 200",
+                        "path": "::espace agriculteur::carte publique : 200"
+                    }
+                }
+            }
+        },
+        "checks": {}
+    },
+    "metrics": {
+        "data_sent": {
+            "count": 15620874,
+            "rate": 94977.15978791121
+        },
+        "http_req_duration": {
+            "p(95)": 14.093040000000032,
+            "p(99)": 139.9921,
+            "max": 2801.5443,
+            "avg": 13.077037901214451,
+            "min": 0,
+            "med": 3.2596999999999996,
+            "p(90)": 8.42943,
+            "thresholds": {
+                "p(95)<1000": false,
+                "max<10000": false
+            }
+        },
+        "http_req_failed": {
+            "passes": 0,
+            "fails": 36888,
+            "thresholds": {
+                "rate<0.01": false
+            },
+            "value": 0
+        },
+        "vus": {
+            "value": 1,
+            "min": 1,
+            "max": 120
+        },
+        "vus_max": {
+            "value": 120,
+            "min": 120,
+            "max": 120
+        },
+        "http_req_tls_handshaking": {
+            "med": 0,
+            "p(90)": 0,
+            "p(95)": 0,
+            "p(99)": 0,
+            "max": 599.1837,
+            "avg": 0.11203646443287792,
+            "min": 0
+        },
+        "http_req_waiting": {
+            "max": 2801.5443,
+            "avg": 12.574004505530219,
+            "min": 0,
+            "med": 2.9132499999999997,
+            "p(90)": 7.7798500000000015,
+            "p(95)": 13.0373,
+            "p(99)": 137.02043599999942
+        },
+        "http_req_receiving": {
+            "max": 298.0511,
+            "avg": 0.4778729532639355,
+            "min": 0,
+            "med": 0.1117,
+            "p(90)": 0.8583,
+            "p(95)": 1.004,
+            "p(99)": 6.823901999999986
+        },
+        "group_duration": {
+            "p(90)": 38.294099999999986,
+            "p(95)": 86.0255799999999,
+            "p(99)": 1670.313656000008,
+            "max": 3292.0142,
+            "avg": 61.4862291608123,
+            "min": 5.4314,
+            "med": 17.5508
+        },
+        "http_req_duration{expected_response:true}": {
+            "p(99)": 139.9921,
+            "max": 2801.5443,
+            "avg": 13.077037901214451,
+            "min": 0,
+            "med": 3.2596999999999996,
+            "p(90)": 8.42943,
+            "p(95)": 14.093040000000032
+        },
+        "data_received": {
+            "count": 470397600,
+            "rate": 2860085.038714859
+        },
+        "iterations": {
+            "count": 7729,
+            "rate": 46.99343122547213
+        },
+        "checks": {
+            "passes": 36887,
+            "fails": 0,
+            "thresholds": {
+                "rate>0.99": false
+            },
+            "value": 1
+        },
+        "http_req_duration{scenario:utilisateurs}": {
+            "med": 3.1929499999999997,
+            "p(90)": 7.88041,
+            "p(95)": 13.164769999999997,
+            "p(99)": 155.926857000001,
+            "max": 2801.5443,
+            "avg": 13.541653263929563,
+            "min": 0.7552,
+            "thresholds": {
+                "p(95)<1000": false
+            }
+        },
+        "http_reqs": {
+            "count": 36888,
+            "rate": 224.28434351730053
+        },
+        "http_req_duration{scenario:navigateurs}": {
+            "p(95)": 19.768159999999995,
+            "p(99)": 57.766529999999975,
+            "max": 310.0099,
+            "avg": 7.396765733763898,
+            "min": 0,
+            "med": 6.3235,
+            "p(90)": 13.090800000000002,
+            "thresholds": {
+                "p(95)<1000": false
+            }
+        },
+        "http_req_sending": {
+            "p(90)": 0,
+            "p(95)": 0.0625300000000003,
+            "p(99)": 0.5660259999999995,
+            "max": 60.1906,
+            "avg": 0.025160442420299335,
+            "min": 0,
+            "med": 0
+        },
+        "http_req_blocked": {
+            "med": 0,
+            "p(90)": 0,
+            "p(95)": 0,
+            "p(99)": 0.02176499999999869,
+            "max": 600.9963,
+            "avg": 0.12065683962264163,
+            "min": 0
+        },
+        "iteration_duration": {
+            "max": 5895.7403,
+            "avg": 2243.006379725713,
+            "min": 1014.2734,
+            "med": 2178.2473,
+            "p(90)": 3014.8620199999996,
+            "p(95)": 3928.14862,
+            "p(99)": 4814.51104
+        },
+        "http_req_connecting": {
+            "avg": 0.005301566905226634,
+            "min": 0,
+            "med": 0,
+            "p(90)": 0,
+            "p(95)": 0,
+            "p(99)": 0,
+            "max": 78.1912
+        }
+    },
+    "setup_data": {
+        "main": "main-F57M5Z5E.js",
+        "styles": "styles-BT4QJCCL.css"
+    }
+}
